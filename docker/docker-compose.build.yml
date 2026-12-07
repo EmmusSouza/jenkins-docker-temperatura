@@ -1,0 +1,22 @@
+# Etapa 1 do pipeline: COMPILAR (container isolado so de build)
+services:
+  build:
+    image: maven:3.9-eclipse-temurin-17
+    container_name: temperatura-build
+    working_dir: /app
+    volumes:
+      - ..:/app                       # fontes do workspace do Jenkins
+      - maven-cache:/root/.m2         # cache de dependencias entre execucoes
+    environment:
+      # Cenario 2: quando "true", injeta um erro de sintaxe antes de compilar
+      - INJETAR_ERRO=${INJETAR_ERRO:-false}
+    command: >
+      sh -c "if [ \"$$INJETAR_ERRO\" = \"true\" ]; then
+               echo 'Injetando erro de compilacao (cenario 2)';
+               echo 'class Quebrado { int x = ; }' > src/main/java/br/edu/temperatura/Quebrado.java;
+             fi;
+             mvn -B -ntp clean compile; STATUS=$$?;
+             rm -f src/main/java/br/edu/temperatura/Quebrado.java;
+             exit $$STATUS"
+volumes:
+  maven-cache:

@@ -1,0 +1,12 @@
+# Etapa 2 do pipeline: TESTAR (outro container, isolado do de build)
+services:
+  test:
+    image: maven:3.9-eclipse-temurin-17
+    container_name: temperatura-test
+    working_dir: /app
+    volumes:
+      - ..:/app
+      - maven-cache:/root/.m2
+    command: mvn -B -ntp test
+volumes:
+  maven-cache:
